@@ -128,3 +128,7 @@ IdentityIQ keeps no usable list of HTTP sessions, so the plugin reads them from 
 | 1.0.2 | Fixed invisible *Sign out* button in the confirmation dialog |
 | 1.0.1 | Row *Sign out* buttons made solid red |
 | 1.0.0 | Initial release |
+
+## License
+
+Released under the [MIT License](LICENSE).
