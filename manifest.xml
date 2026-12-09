@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Plugin PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<!-- Active Sessions Manager: lists logged-in users and lets an admin force sign-out.
+     Full page: /identityiq/plugins/pluginPage.jsf?pn=ActiveSessionsManager -->
+<Plugin certificationLevel="None" displayName="Active Sessions Manager" minSystemVersion="9.0" name="ActiveSessionsManager" version="1.0.3">
+  <Attributes>
+    <Map>
+      <entry key="minUpgradableVersion" value="1.0.0" />
+      <entry key="fullPage">
+        <value><FullPage title="Active Sessions" /></value>
+      </entry>
+      <entry key="restResources">
+        <value>
+          <List>
+            <String>com.sailpoint.plugin.sessions.rest.SessionsResource</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="rightRequired" value="ViewActiveSessions" />
+      <entry key="snippets">
+        <value>
+          <List>
+            <Snippet regexPattern=".*" rightRequired="ViewActiveSessions">
+              <Scripts><String>ui/js/snippets/headerInject.js</String></Scripts>
+            </Snippet>
+          </List>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+</Plugin>

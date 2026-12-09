@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Active Sessions Manager - Apache Ant build file.
+
+  Targets:
+    ant clean    - removes the build/ directory
+    ant package  - compiles, jars, and zips the plugin into
+                   build/ActiveSessionsManager/dist/ActiveSessionsManager.<version>.zip
+    ant test     - runs JUnit tests (requires junit on classpath)
+
+  Build properties:
+    Edit build.properties to set iiq.home, jdk.home, pluginName, and version.
+    For developer overrides, create user.build.properties (gitignored).
+-->
+<project name="Active Sessions Manager Plugin" default="package" basedir=".">
+
+    <!-- ================================================================ -->
+    <!-- Properties: user.build.properties (optional, gitignored) takes   -->
+    <!-- precedence over build.properties.                                -->
+    <!-- ================================================================ -->
+    <property file="user.build.properties"/>
+    <property file="build.properties"/>
+
+    <property name="buildPlugins"    location="build"/>
+    <property name="pluginBase"      location="."/>
+    <property name="pluginSrc"       location="${pluginBase}/src"/>
+    <property name="pluginTest"      location="${pluginBase}/test"/>
+    <property name="pluginBuild"     location="${buildPlugins}/${pluginName}"/>
+    <property name="pluginLib"       location="${pluginBuild}/lib"/>
+    <property name="pluginClasses"   location="${pluginBuild}/classes"/>
+    <property name="pluginTestClasses" location="${pluginBuild}/test-classes"/>
+    <property name="pluginContents"  location="${pluginBuild}/contents"/>
+    <property name="pluginDist"      location="${pluginBuild}/dist"/>
+
+    <!-- ================================================================ -->
+    <!-- Classpath for compiling against the IdentityIQ runtime.          -->
+    <!-- ================================================================ -->
+    <path id="iiq.classpath">
+        <pathelement path="${iiq.home}/WEB-INF/classes"/>
+        <fileset dir="${iiq.home}/WEB-INF/lib">
+            <include name="**/*.jar"/>
+        </fileset>
+        <fileset dir="${tomcat.lib}" includes="servlet-api.jar"/>
+        <fileset dir="${pluginBase}/lib" erroronmissingdir="false">
+            <include name="**/*.jar"/>
+        </fileset>
+    </path>
+
+    <path id="test.classpath">
+        <path refid="iiq.classpath"/>
+        <pathelement location="${pluginClasses}"/>
+        <pathelement location="${pluginTestClasses}"/>
+    </path>
+
+    <!-- ================================================================ -->
+    <!-- clean: remove build artifacts                                    -->
+    <!-- ================================================================ -->
+    <target name="clean" description="Remove all build artifacts">
+        <echo message="Cleaning build directory: ${buildPlugins}"/>
+        <delete dir="${buildPlugins}"/>
+    </target>
+
+    <!-- ================================================================ -->
+    <!-- init: create build directory layout                              -->
+    <!-- ================================================================ -->
+    <target name="init">
+        <echo message="Building plugin '${pluginName}' version ${version}"/>
+        <echo message="Using iiq.home  = ${iiq.home}"/>
+        <mkdir dir="${pluginClasses}"/>
+        <mkdir dir="${pluginLib}"/>
+        <mkdir dir="${pluginContents}"/>
+        <mkdir dir="${pluginDist}"/>
+    </target>
+
+    <!-- ================================================================ -->
+    <!-- compile: javac main sources                                      -->
+    <!-- ================================================================ -->
+    <target name="compile" depends="init" description="Compile plugin Java sources">
+        <echo message="Compiling Java sources (target ${javac.target})"/>
+        <javac srcdir="${pluginSrc}"
+               destdir="${pluginClasses}"
+               includeantruntime="false"
+               source="${javac.source}"
+               target="${javac.target}"
+               debug="true"
+               encoding="UTF-8">
+            <classpath refid="iiq.classpath"/>
+            <compilerarg value="-Xlint:deprecation"/>
+            <compilerarg value="-Xlint:unchecked"/>
+        </javac>
+    </target>
+
+    <!-- ================================================================ -->
+    <!-- jar: package compiled classes                                    -->
+    <!-- ================================================================ -->
+    <target name="jar" depends="compile" description="Jar the compiled plugin classes">
+        <echo message="Creating ${pluginLib}/${pluginName}.jar"/>
+        <jar destfile="${pluginLib}/${pluginName}.jar">
+            <fileset dir="${pluginClasses}">
+                <include name="**/*"/>
+            </fileset>
+            <manifest>
+                <attribute name="Plugin-Name"    value="${pluginName}"/>
+                <attribute name="Plugin-Version" value="${version}"/>
+                <attribute name="Built-By"       value="${user.name}"/>
+            </manifest>
+        </jar>
+    </target>
+
+    <!-- ================================================================ -->
+    <!-- package: build the final installable plugin zip                  -->
+    <!-- ================================================================ -->
+    <target name="package" depends="jar" description="Build the installable plugin zip">
+
+        <!-- Stage the plugin contents -->
+        <copy todir="${pluginContents}">
+            <fileset dir="${pluginBase}">
+                <include name="manifest.xml"/>
+                <include name="db/**"/>
+                <include name="import/**"/>
+                <include name="ui/**"/>
+                <include name="lib/*.jar"/>
+            </fileset>
+            <!-- Drop in the freshly-jarred plugin classes -->
+            <fileset dir="${pluginBuild}">
+                <include name="lib/*.jar"/>
+            </fileset>
+        </copy>
+
+        <!-- Zip it up -->
+        <zip destfile="${pluginDist}/${pluginName}.${version}.zip"
+             basedir="${pluginContents}"
+             encoding="UTF-8"/>
+
+        <echo message="-------------------------------------------------"/>
+        <echo message="Plugin packaged:"/>
+        <echo message="  ${pluginDist}/${pluginName}.${version}.zip"/>
+        <echo message="-------------------------------------------------"/>
+        <echo message="Install via SailPoint UI:"/>
+        <echo message="  gear icon &gt; Plugins &gt; New &gt; drag the zip"/>
+        <echo message="Or via console:"/>
+        <echo message="  iiq console &gt; plugin install -file ${pluginDist}/${pluginName}.${version}.zip"/>
+    </target>
+
+    <!-- ================================================================ -->
+    <!-- test: compile and run JUnit tests (optional)                     -->
+    <!-- ================================================================ -->
+    <target name="compile-tests" depends="compile">
+        <mkdir dir="${pluginTestClasses}"/>
+        <javac srcdir="${pluginTest}"
+               destdir="${pluginTestClasses}"
+               includeantruntime="false"
+               source="${javac.source}"
+               target="${javac.target}"
+               debug="true"
+               encoding="UTF-8"
+               failonerror="false">
+            <classpath refid="test.classpath"/>
+        </javac>
+    </target>
+
+    <target name="test" depends="compile-tests" description="Run JUnit tests">
+        <junit printsummary="yes" haltonfailure="false" fork="true" failureproperty="test.failed">
+            <classpath refid="test.classpath"/>
+            <formatter type="brief" usefile="false"/>
+            <batchtest>
+                <fileset dir="${pluginTest}">
+                    <include name="**/*Test.java"/>
+                </fileset>
+            </batchtest>
+        </junit>
+        <fail if="test.failed" message="One or more tests failed."/>
+    </target>
+
+</project>

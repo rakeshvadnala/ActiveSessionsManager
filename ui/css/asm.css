@@ -1,0 +1,35 @@
+.asm-root{--navy:#172a45;--orange:#e59400;--line:#dfe3e7;--muted:#637381;--ok:#1f9d6b;--bad:#d6454a;max-width:1100px;margin:16px auto;padding:0 16px;color:var(--navy)}
+.asm-root h1{font-size:24px;margin:0;color:var(--navy)}
+.asm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap}
+.asm-btn{background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer;color:var(--navy)}
+.asm-btn-primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.asm-btn-danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.asm-btn:disabled{opacity:.45;cursor:default}
+.asm-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px;overflow-x:auto}
+.asm-score{display:flex;gap:32px;flex-wrap:wrap}
+.asm-score b{display:block;font-size:30px;line-height:1.1}
+.asm-score span{color:var(--muted);font-size:13px}
+.asm-table{table-layout:fixed;width:100%;min-width:0;border-collapse:collapse}
+.asm-table th,.asm-table td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.asm-table th{font-size:12px;text-transform:uppercase;color:var(--muted)}
+.asm-table th:nth-child(1){width:40px}
+.asm-tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.asm-tools .asm-grow{margin-right:auto;color:var(--muted)}
+.asm-badge{background:var(--orange);color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-left:6px}
+.asm-err{color:var(--bad)}
+.asm-msg{padding:8px 12px;border-radius:4px;background:#e8f5ee;color:#14663f;margin-bottom:12px}
+.asm-modal-bg{position:fixed;inset:0;background:rgba(23,42,69,.55);display:flex;align-items:center;justify-content:center;z-index:10000}
+.asm-modal{background:#fff;border-radius:8px;padding:22px;max-width:460px;width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.asm-modal h2{margin:0 0 10px;font-size:19px;color:var(--navy)}
+.asm-modal ul{max-height:140px;overflow:auto;padding-left:20px;margin:10px 0}
+.asm-modal .asm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+/* per-row sign-out: solid red so it reads as the action, darker on hover */
+.asm-root .asm-btn-row{background:var(--bad);color:#fff;border:1px solid var(--bad);font-weight:600;font-size:13px;padding:5px 14px}
+.asm-root .asm-btn-row:hover{background:#b3282d;border-color:#b3282d}
+.asm-root .asm-btn-danger:disabled{background:var(--bad);border-color:var(--bad);opacity:.4}
+/* the dialog is attached to <body>, outside .asm-root, so it needs its own variables */
+.asm-modal-bg{--navy:#172a45;--orange:#e59400;--line:#dfe3e7;--muted:#637381;--ok:#1f9d6b;--bad:#d6454a;color:var(--navy)}
+.asm-modal .asm-btn{padding:7px 16px;font-size:14px;font-weight:600}
+.asm-modal .asm-btn-danger{background:var(--bad);color:#fff;border:1px solid var(--bad)}
+.asm-modal .asm-btn-danger:hover{background:#b3282d;border-color:#b3282d}
+.asm-modal .asm-btn-danger:disabled{opacity:.5}

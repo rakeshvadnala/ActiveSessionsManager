@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE sailpoint PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<!--
+  Active Sessions Manager - rights and capabilities.
+  Rights are granular; capabilities bundle them so admins can assign access directly to identities or workgroups.
+-->
+<sailpoint>
+
+  <SPRight name="ViewActiveSessions" displayName="View Active Sessions">
+    <Description>Allows viewing the list of signed-in users and their session details.</Description>
+  </SPRight>
+
+  <SPRight name="TerminateActiveSessions" displayName="Terminate Active Sessions">
+    <Description>Allows forcing selected users to sign out (individually or in bulk).</Description>
+  </SPRight>
+
+  <!-- View only -->
+  <Capability name="ActiveSessionsUser" displayName="Active Sessions User">
+    <Description>Allows the user to view signed-in users and their sessions. Cannot sign anyone out.</Description>
+    <RightRefs>
+      <Reference class="sailpoint.object.SPRight" name="ViewActiveSessions"/>
+    </RightRefs>
+  </Capability>
+
+  <!-- View and force sign-out -->
+  <Capability name="ActiveSessionsAdmin" displayName="Active Sessions Admin">
+    <Description>Allows the user to view signed-in users and force them to sign out.</Description>
+    <RightRefs>
+      <Reference class="sailpoint.object.SPRight" name="ViewActiveSessions"/>
+      <Reference class="sailpoint.object.SPRight" name="TerminateActiveSessions"/>
+    </RightRefs>
+  </Capability>
+
+</sailpoint>

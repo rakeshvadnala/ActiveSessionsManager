@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:c="http://java.sun.com/jstl/core"
+  xmlns:f="jakarta.faces.core" xmlns:h="jakarta.faces.html" xmlns:sp="http://sailpoint.com/ui"
+  xmlns:ui="jakarta.faces.facelets">
+<body>
+  <ui:composition>
+    <div id="asm-app" class="asm-root"><p>Loading...</p></div>
+    <link href="#{plugins.requestContextPath}/plugin/#{plugins.pluginName}/ui/css/asm.css" rel="stylesheet" />
+    <script src="#{plugins.requestContextPath}/plugin/#{plugins.pluginName}/ui/js/asm.js"></script>
+    <script type="text/javascript">
+      //<![CDATA[
+      window.ASM_REST_BASE = '#{plugins.requestContextPath}/plugin/rest/activeSessions';
+      window.ASM_CONTEXT = '#{plugins.requestContextPath}';
+      if (window.ASM) { window.ASM.start(); }
+      //]]>
+    </script>
+  </ui:composition>
+</body>
+</html>
