@@ -2,3 +2,9 @@ build/
 user.build.properties
 *.log
 releases/
+*.class
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
