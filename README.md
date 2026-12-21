@@ -25,12 +25,13 @@ A SailPoint IdentityIQ plugin that shows **who is signed in right now** and lets
 
 | | |
 |---|---|
-| IdentityIQ | 9.0 (Jakarta namespace) |
-| Application server | Apache Tomcat 11 |
+| IdentityIQ | 9.0 (`jakarta.*`) or 8.4 / 8.5 (`javax.*`) |
+| Application server | Apache Tomcat 11 for IIQ 9.0; Tomcat 9 for IIQ 8.4 / 8.5 |
 | Java | 17 or 21 |
 | Build | Apache Ant 1.10+ and a JDK |
 
-> IIQ 8.x uses the `javax.*` namespace and Tomcat 9/10 internals; this build targets 9.0 only.
+> IIQ 9.0 and IIQ 8.4 / 8.5 use different servlet namespaces, so each has its own zip: `ActiveSessionsManager.<version>.zip` (9.0) and `ActiveSessionsManager.<version>-iiq8.zip` (8.4 / 8.5). Install the one that matches your IdentityIQ.
+> The 8.4 / 8.5 zip is compiled against IIQ 8.5 libraries. Its session lookup on Tomcat 9 is not yet verified; see Known limits.
 
 ## Install
 
@@ -60,8 +61,11 @@ The rights and capabilities are imported on install from `import/install/ActiveS
 ## Build (Ant project)
 
 ```
-ant clean package
+ant clean package                  # IdentityIQ 9.0
+ant -Diiq.line=8 clean package     # IdentityIQ 8.4 / 8.5
 ```
+
+For `-Diiq.line=8`, point `iiq.home` at an 8.x webapp and `tomcat.lib` at a folder holding a `javax` `servlet-api.jar` (Tomcat 9 or `javax.servlet-api` 4.0). The build rewrites `jakarta.*` imports to `javax.*`, sets `minSystemVersion` to 8.4 and adds `-iiq8` to the zip name.
 
 Output: `build/ActiveSessionsManager/dist/ActiveSessionsManager.<version>.zip`
 
@@ -116,7 +120,7 @@ IdentityIQ keeps no usable list of HTTP sessions, so the plugin reads them from 
 ## Known limits
 
 - **Tomcat only, single node.** On a cluster, run the page on each node; each shows its own sessions.
-- **Relies on Tomcat internals** (private field names). Verified on Tomcat 11.0; re-check after major Tomcat upgrades.
+- **Relies on Tomcat internals** (private field names). Verified on Tomcat 11.0 with IIQ 9.0. The IIQ 8.4 / 8.5 build compiles but has not been run on Tomcat 9; re-check after major Tomcat upgrades.
 - **No IP address or browser column** – IdentityIQ does not store those in the session.
 - A signed-out user is redirected to the login page on their *next* click, not instantly.
 

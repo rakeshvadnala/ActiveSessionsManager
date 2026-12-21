@@ -13,11 +13,14 @@ Open a GitHub issue. For bugs, include:
 
 ## Development setup
 
-You need a JDK (17 or 21), Apache Ant 1.10+ and an exploded IdentityIQ 9.0 webapp to compile against. See [Requirements](README.md#requirements) and [Build](README.md#build-ant-project).
+You need a JDK (17 or 21), Apache Ant 1.10+ and an exploded IdentityIQ 9.0 (or 8.4 / 8.5) webapp to compile against. See [Requirements](README.md#requirements) and [Build](README.md#build-ant-project).
 
 ```
-ant clean package
+ant clean package                  # IdentityIQ 9.0
+ant -Diiq.line=8 clean package     # IdentityIQ 8.4 / 8.5
 ```
+
+Write code against `jakarta.*`; the 8.x build converts it to `javax.*` automatically.
 
 Set `iiq.home` and `tomcat.lib` in a local `user.build.properties` (gitignored), not in `build.properties`. Install the built zip through IdentityIQ Plugin Management to test.
 

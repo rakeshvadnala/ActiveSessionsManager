@@ -22,6 +22,20 @@
     <property file="build.properties"/>
 
     <property name="buildPlugins"    location="build"/>
+    <!-- IdentityIQ line to build for: 9 (default, jakarta.*) or 8 (8.4/8.5, javax.*). -->
+    <!-- Use:  ant -Diiq.line=8 clean package                                          -->
+    <property name="iiq.line" value="9"/>
+    <condition property="servlet.ns" value="javax" else="jakarta">
+        <equals arg1="${iiq.line}" arg2="8"/>
+    </condition>
+    <condition property="min.version" value="8.4" else="9.0">
+        <equals arg1="${iiq.line}" arg2="8"/>
+    </condition>
+    <condition property="zip.suffix" value="-iiq8" else="">
+        <equals arg1="${iiq.line}" arg2="8"/>
+    </condition>
+    <property name="pluginGenSrc" location="${buildPlugins}/gen-src"/>
+
     <property name="pluginBase"      location="."/>
     <property name="pluginSrc"       location="${pluginBase}/src"/>
     <property name="pluginTest"      location="${pluginBase}/test"/>
@@ -76,8 +90,18 @@
     <!-- compile: javac main sources                                      -->
     <!-- ================================================================ -->
     <target name="compile" depends="init" description="Compile plugin Java sources">
-        <echo message="Compiling Java sources (target ${javac.target})"/>
-        <javac srcdir="${pluginSrc}"
+        <echo message="Compiling Java sources (IIQ ${iiq.line}, ${servlet.ns}.*, target ${javac.target})"/>
+        <!-- Sources are written against jakarta.*; swap the namespace for IIQ 8. -->
+        <delete dir="${pluginGenSrc}"/>
+        <copy todir="${pluginGenSrc}" encoding="UTF-8" outputencoding="UTF-8">
+            <fileset dir="${pluginSrc}"/>
+            <filterchain>
+                <tokenfilter>
+                    <replacestring from="jakarta." to="${servlet.ns}."/>
+                </tokenfilter>
+            </filterchain>
+        </copy>
+        <javac srcdir="${pluginGenSrc}"
                destdir="${pluginClasses}"
                includeantruntime="false"
                source="${javac.source}"
@@ -127,19 +151,23 @@
             </fileset>
         </copy>
 
+        <!-- Set the minimum IdentityIQ version for the chosen line -->
+        <replace file="${pluginContents}/manifest.xml"
+                 token='minSystemVersion="9.0"' value='minSystemVersion="${min.version}"'/>
+
         <!-- Zip it up -->
-        <zip destfile="${pluginDist}/${pluginName}.${version}.zip"
+        <zip destfile="${pluginDist}/${pluginName}.${version}${zip.suffix}.zip"
              basedir="${pluginContents}"
              encoding="UTF-8"/>
 
         <echo message="-------------------------------------------------"/>
         <echo message="Plugin packaged:"/>
-        <echo message="  ${pluginDist}/${pluginName}.${version}.zip"/>
+        <echo message="  ${pluginDist}/${pluginName}.${version}${zip.suffix}.zip"/>
         <echo message="-------------------------------------------------"/>
         <echo message="Install via SailPoint UI:"/>
         <echo message="  gear icon &gt; Plugins &gt; New &gt; drag the zip"/>
         <echo message="Or via console:"/>
-        <echo message="  iiq console &gt; plugin install -file ${pluginDist}/${pluginName}.${version}.zip"/>
+        <echo message="  iiq console &gt; plugin install -file ${pluginDist}/${pluginName}.${version}${zip.suffix}.zip"/>
     </target>
 
     <!-- ================================================================ -->

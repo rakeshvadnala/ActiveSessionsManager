@@ -6,7 +6,7 @@ Only the latest release receives security fixes.
 
 | Version | Supported |
 |---|---|
-| 1.0.x (latest) | Yes |
+| 1.0.x (latest), IIQ 9.0 and 8.4 / 8.5 builds | Yes |
 | Older | No |
 
 ## Reporting a vulnerability
