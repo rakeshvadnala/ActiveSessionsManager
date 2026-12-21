@@ -30,8 +30,8 @@ A SailPoint IdentityIQ plugin that shows **who is signed in right now** and lets
 | Java | 17 or 21 for IIQ 9.0; 11 or 17 for IIQ 8.4 / 8.5 |
 | Build | Apache Ant 1.10+ and a JDK |
 
-> IIQ 9.0 and IIQ 8.4 / 8.5 use different servlet namespaces, so each has its own zip: `ActiveSessionsManager.<version>.zip` (9.0) and `ActiveSessionsManager.<version>-iiq8.zip` (8.4 / 8.5). Install the one that matches your IdentityIQ.
-> The 8.4 / 8.5 zip is compiled against IIQ 8.5 libraries. The reflection chain it uses was checked against Tomcat 9.0.67 (`ApplicationContextFacade` → `ApplicationContext` → `StandardContext`, `Manager.findSessions()`, `Session.getSession()`), but the plugin has not been run on a live IIQ 8.5 server yet.
+> IIQ 9.0 and IIQ 8.4 / 8.5 use different servlet namespaces, so each has its own zip: `ActiveSessionsManager.<version>.zip` (IdentityIQ 9.0 and later) and `ActiveSessionsManager.<version>-iiq8.zip` (IdentityIQ 8.4 up to 8.5). Install the one that matches your IdentityIQ.
+> The 8.4 / 8.5 zip is compiled against IIQ 8.5 libraries and has been tested on IIQ 8.5 with Tomcat 9.0.
 
 ## Install
 
@@ -120,7 +120,7 @@ IdentityIQ keeps no usable list of HTTP sessions, so the plugin reads them from 
 ## Known limits
 
 - **Tomcat only, single node.** On a cluster, run the page on each node; each shows its own sessions.
-- **Relies on Tomcat internals** (private field names). Verified on Tomcat 11.0 with IIQ 9.0. The IIQ 8.4 / 8.5 build compiles against IIQ 8.5 and Tomcat 9.0.67 but has not been run on a live server; re-check after major Tomcat upgrades.
+- **Relies on Tomcat internals** (private field names). Verified on Tomcat 11.0 with IIQ 9.0, and on Tomcat 9.0 with IIQ 8.5; re-check after major Tomcat upgrades.
 - **No IP address or browser column** – IdentityIQ does not store those in the session.
 - A signed-out user is redirected to the login page on their *next* click, not instantly.
 
